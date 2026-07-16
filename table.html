@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Element Finder (1-118)</title>
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --card-bg: #161824;
+            --accent-color: #00ffcc;
+            --text-main: #f0f2f5;
+            --text-muted: #a0a5c0;
+            --border-color: #2a2e45;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        input[type="number"] {
+            width: 120px;
+            padding: 12px;
+            font-size: 1.2rem;
+            border: 2px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: #fff;
+            border-radius: 8px;
+            outline: none;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .error-message {
+            color: #ff4a5a;
+            font-weight: bold;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Element Card Design */
+        .element-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            border-bottom: 2px dashed var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .atomic-box {
+            border: 3px solid var(--accent-color);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 70px;
+            margin-right: 20px;
+            background: rgba(0, 255, 204, 0.05);
+        }
+
+        .atomic-num {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-muted);
+            line-height: 1;
+        }
+
+        .symbol {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--accent-color);
+            margin: 5px 0;
+            line-height: 1;
+        }
+
+        .header-text h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #fff;
+        }
+
+        .header-text .category {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        /* Detail Grid Layout */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px 15px;
+            border-radius: 6px;
+            border-left: 3px solid var(--border-color);
+        }
+
+        .detail-item.full-width {
+            grid-column: span 2;
+        }
+
+        .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .value {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .attribution {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .attribution a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Periodic Explorer</h1>
+        <p class="subtitle">Enter any atomic number from 1 to 118 to fetch complete details</p>
+
+        <div class="search-box">
+            <input type="number" id="atomicInput" min="1" max="118" placeholder="e.g. 79">
+            <button onclick="fetchElement()">Search</button>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <div id="elementCard" class="element-card">
+            <div class="card-header">
+                <div class="atomic-box">
+                    <div class="atomic-num" id="cardNum">--</div>
+                    <div class="symbol" id="cardSymbol">--</div>
+                </div>
+                <div class="header-text">
+                    <h2 id="cardName">Element Name</h2>
+                    <div class="category" id="cardCategory" style="color: #00ffcc;">Category</div>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <div class="label">Atomic Mass</div>
+                    <div class="value" id="valMass">--</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">State (at Room Temp)</div>
+                    <div class="value" id="valState">--</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Melting Point</div>
+                    <div class="value" id="valMelt">--</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Boiling Point</div>
+                    <div class="value" id="valBoil">--</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Electronegativity</div>
+                    <div class="value" id="valElectroneg">--</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Block</div>
+                    <div class="value" id="valBlock">--</div>
+                </div>
+                <div class="detail-item full-width">
+                    <div class="label">Electron Configuration</div>
+                    <div class="value" id="valConfig" style="font-family: monospace;">--</div>
+                </div>
+                <div class="detail-item full-width">
+                    <div class="label">Discovered By / Year</div>
+                    <div class="value" id="valDiscovery">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="attribution">
+            Data provided by <a href="https://periodictableofelements.org" target="_blank">PeriodicTableOfElements.org</a>
+        </div>
+    </div>
+
+    <script>
+        // Trigger search on pressing 'Enter' key
+        document.getElementById("atomicInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                fetchElement();
+            }
+        });
+
+        async function fetchElement() {
+            const inputVal = document.getElementById("atomicInput").value;
+            const errorDiv = document.getElementById("errorMessage");
+            const card = document.getElementById("elementCard");
+
+            // Reset UI states
+            errorDiv.style.display = "none";
+            card.style.display = "none";
+
+            const num = parseInt(inputVal);
+
+            // Validation
+            if (isNaN(num) || num < 1 || num > 118) {
+                showError("Please enter a valid atomic number between 1 and 118.");
+                return;
+            }
+
+            try {
+                // Fetch details from API
+                const response = await fetch(`https://api.periodictableofelements.org/elements/${num}/`);
+                
+                if (!response.ok) {
+                    throw new Error("Failed to fetch element data.");
+                }
+
+                const data = await response.json();
+                populateCard(data);
+
+            } catch (err) {
+                showError("Unable to retrieve element data. Please check your internet connection and try again.");
+                console.error(err);
+            }
+        }
+
+        function populateCard(element) {
+            const card = document.getElementById("elementCard");
+
+            // Format category name safely
+            const formattedCategory = element.category ? element.category.replace(/_/g, ' ') : "unknown";
+
+            // Set content fields
+            document.getElementById("cardNum").innerText = element.atomic_number;
+            document.getElementById("cardSymbol").innerText = element.symbol;
+            document.getElementById("cardName").innerText = element.name;
+            
+            const categoryEl = document.getElementById("cardCategory");
+            categoryEl.innerText = formattedCategory;
+            // Use custom color from API payload if available, else default cyan
+            categoryEl.style.color = element.category_color || "#00ffcc";
+
+            document.getElementById("valMass").innerText = element.atomic_mass ? `${element.atomic_mass} u` : "N/A";
+            document.getElementById("valState").innerText = element.state_at_room_temp || "N/A";
+            document.getElementById("valMelt").innerText = element.melting_point ? `${element.melting_point} K` : "N/A";
+            document.getElementById("valBoil").innerText = element.boiling_point ? `${element.boiling_point} K` : "N/A";
+            document.getElementById("valElectroneg").innerText = element.electronegativity || "N/A";
+            document.getElementById("valBlock").innerText = element.block ? `${element.block}-block` : "N/A";
+            document.getElementById("valConfig").innerText = element.electron_configuration_semantic || "N/A";
+            
+            const discoverer = element.discovered_by || "Ancient civilizations";
+            const year = element.discovery_year ? `(${element.discovery_year})` : "";
+            document.getElementById("valDiscovery").innerText = `${discoverer} ${year}`;
+
+            // Unhide card
+            card.style.display = "block";
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById("errorMessage");
+            errorDiv.innerText = message;
+            errorDiv.style.display = "block";
+        }
+    </script>
+</body>
+</html>
